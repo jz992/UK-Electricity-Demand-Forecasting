@@ -1,0 +1,14 @@
+# Results
+
+Generated outputs are written here when `python main.py` is executed.
+
+Expected files include:
+
+```text
+model_comparison.csv
+forecast_next_24_hours.csv
+forecast_next_7_days.csv
+figures/
+```
+
+These generated CSV and PNG files are ignored by Git so the repository stays lightweight.

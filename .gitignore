@@ -1,0 +1,15 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+.env
+.DS_Store
+
+data/*.csv
+!data/sample_uk_demand.csv
+
+results/*.csv
+results/figures/*.png
+models/*.joblib
+models/*.keras
