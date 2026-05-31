@@ -149,6 +149,8 @@ Install dependencies:
 pip install -r requirements.txt
 ```
 
+Windows note: TensorFlow contains deeply nested package files. If installation fails with a long-path error, clone the repository into a short folder such as `C:\ml\UK-Electricity-Demand-Forecasting` or enable Windows long paths, then create the virtual environment again.
+
 Add the dataset:
 
 ```text
