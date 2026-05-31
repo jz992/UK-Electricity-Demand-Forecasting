@@ -34,6 +34,7 @@ def plot_future_forecast(
     forecast_data: pd.DataFrame,
     model_name: str,
     horizon_label: str,
+    output_name: str | None = None,
 ) -> None:
     FIGURES_DIR.mkdir(parents=True, exist_ok=True)
 
@@ -57,8 +58,34 @@ def plot_future_forecast(
     plt.title(f"{horizon_label} Electricity Demand Forecast - {model_name}")
     plt.legend()
     plt.tight_layout()
-    plt.savefig(
-        FIGURES_DIR / f"{_safe_filename(model_name)}_{_safe_filename(horizon_label)}_forecast.png",
-        dpi=300,
-    )
+    filename = output_name or f"{_safe_filename(model_name)}_{_safe_filename(horizon_label)}_forecast"
+    plt.savefig(FIGURES_DIR / f"{filename}.png", dpi=300)
+    plt.close()
+
+
+def plot_model_comparison(results_df: pd.DataFrame) -> None:
+    FIGURES_DIR.mkdir(parents=True, exist_ok=True)
+
+    ordered = results_df.sort_values("RMSE", ascending=True)
+
+    plt.figure(figsize=(10, 5))
+    bars = plt.bar(ordered["Model"], ordered["RMSE"])
+    plt.xlabel("Model")
+    plt.ylabel("RMSE (MW)")
+    plt.title("Model Comparison by RMSE")
+    plt.xticks(rotation=30, ha="right")
+
+    for bar in bars:
+        height = bar.get_height()
+        plt.text(
+            bar.get_x() + bar.get_width() / 2,
+            height,
+            f"{height:.0f}",
+            ha="center",
+            va="bottom",
+            fontsize=9,
+        )
+
+    plt.tight_layout()
+    plt.savefig(FIGURES_DIR / "model_comparison.png", dpi=300)
     plt.close()

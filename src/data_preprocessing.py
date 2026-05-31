@@ -18,12 +18,23 @@ def load_data(file_path: str) -> pd.DataFrame:
 
 
 def _parse_settlement_date(series: pd.Series) -> pd.Series:
-    parsed = pd.to_datetime(series, errors="coerce")
+    date_formats = ["%d-%b-%y", "%d-%b-%Y", "%d/%m/%Y", "%Y-%m-%d"]
 
-    if parsed.isna().mean() > 0.5:
-        parsed = pd.to_datetime(series, errors="coerce", dayfirst=True)
+    best_parsed = pd.Series(pd.NaT, index=series.index, dtype="datetime64[ns]")
+    best_success_rate = 0.0
 
-    return parsed
+    for date_format in date_formats:
+        parsed = pd.to_datetime(series, format=date_format, errors="coerce")
+        success_rate = 1 - parsed.isna().mean()
+
+        if success_rate > best_success_rate:
+            best_parsed = parsed
+            best_success_rate = success_rate
+
+    if best_success_rate > 0.5:
+        return best_parsed
+
+    return pd.to_datetime(series, errors="coerce", dayfirst=True)
 
 
 def preprocess_data(df: pd.DataFrame) -> pd.DataFrame:

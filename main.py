@@ -32,7 +32,7 @@ from src.models import (
     build_random_forest_model,
     build_xgboost_model,
 )
-from src.plotting import plot_actual_vs_predicted, plot_future_forecast
+from src.plotting import plot_actual_vs_predicted, plot_future_forecast, plot_model_comparison
 
 
 def prepare_output_directories() -> None:
@@ -167,8 +167,20 @@ def save_future_forecasts(
     forecast_24h.to_csv(RESULTS_DIR / "forecast_next_24_hours.csv", index=False)
     forecast_7d.to_csv(RESULTS_DIR / "forecast_next_7_days.csv", index=False)
 
-    plot_future_forecast(df, forecast_24h, best_model_name, "Next 24 Hours")
-    plot_future_forecast(df, forecast_7d, best_model_name, "Next 7 Days")
+    plot_future_forecast(
+        df,
+        forecast_24h,
+        best_model_name,
+        "Next 24 Hours",
+        output_name="next_24_hours_forecast",
+    )
+    plot_future_forecast(
+        df,
+        forecast_7d,
+        best_model_name,
+        "Next 7 Days",
+        output_name="next_7_days_forecast",
+    )
 
 
 def save_optional_sequence_forecast(
@@ -225,6 +237,7 @@ def run_pipeline(args: argparse.Namespace) -> None:
     all_results = ml_results + dl_results
     results_df = pd.DataFrame(all_results)
     results_df.to_csv(RESULTS_DIR / "model_comparison.csv", index=False)
+    plot_model_comparison(results_df)
 
     best_model_name = choose_best_model(all_results, trained_ml_models)
     print(f"\nBest model for recursive future forecasting: {best_model_name}")

@@ -35,36 +35,52 @@ The project contains two forecasting workflows.
 
 First, it evaluates one-step-ahead predictions on a chronological test split. This checks how well each model predicts demand values that occur after the training period.
 
-Second, it creates actual future forecasts beyond the final timestamp in the dataset:
+Second, it creates actual future forecasts beyond the final timestamp in the dataset. The future forecast is recursive: the model predicts the next half-hour demand, adds that prediction to the demand history, then uses the updated history to predict the following half-hour. This repeats for 48 steps for the next 24 hours and 336 steps for the next 7 days.
 
-- `results/forecast_next_24_hours.csv`
-- `results/forecast_next_7_days.csv`
+## Visual Results
 
-The future forecast is recursive. The model predicts the next half-hour demand, adds that prediction to the demand history, then uses the updated history to predict the following half-hour. This repeats for 48 steps for the next 24 hours and 336 steps for the next 7 days.
+The repository is designed to show results as plots, not just CSV files. The figures below were generated from the NESO Historic Demand Data 2023 CSV using the fast classical ML run. After rerunning the pipeline with another NESO file, updated figures are saved in `reports/figures/` and can be committed to refresh this section.
+
+### Model Comparison
+
+![Model comparison by RMSE](reports/figures/model_comparison.png)
+
+### Actual vs Predicted Demand
+
+![Random Forest actual vs predicted demand](reports/figures/random_forest_actual_vs_predicted.png)
+
+![XGBoost actual vs predicted demand](reports/figures/xgboost_actual_vs_predicted.png)
+
+### Future Demand Forecasts
+
+![Next 24 hours electricity demand forecast](reports/figures/next_24_hours_forecast.png)
+
+![Next 7 days electricity demand forecast](reports/figures/next_7_days_forecast.png)
 
 ## Project Structure
 
 ```text
 UK-Electricity-Demand-Forecasting/
-├── README.md
-├── requirements.txt
-├── main.py
-├── data/
-│   └── README.md
-├── src/
-│   ├── config.py
-│   ├── data_preprocessing.py
-│   ├── evaluation.py
-│   ├── feature_engineering.py
-│   ├── forecasting.py
-│   ├── models.py
-│   └── plotting.py
-├── tests/
-│   ├── test_feature_engineering.py
-│   └── test_forecasting.py
-├── models/
-└── results/
-    └── figures/
+|-- README.md
+|-- requirements.txt
+|-- main.py
+|-- data/
+|   |-- README.md
+|-- src/
+|   |-- config.py
+|   |-- data_preprocessing.py
+|   |-- evaluation.py
+|   |-- feature_engineering.py
+|   |-- forecasting.py
+|   |-- models.py
+|   |-- plotting.py
+|-- tests/
+|   |-- test_feature_engineering.py
+|   |-- test_forecasting.py
+|-- reports/
+|   |-- figures/
+|-- models/
+|-- results/
 ```
 
 ## Methodology
@@ -109,11 +125,18 @@ Models are evaluated with:
 - RMSE
 - R2 score
 
-Outputs are saved to:
+Visual outputs are saved to:
+
+```text
+reports/figures/
+```
+
+Supporting CSV outputs are saved to:
 
 ```text
 results/model_comparison.csv
-results/figures/
+results/forecast_next_24_hours.csv
+results/forecast_next_7_days.csv
 ```
 
 ## How to Run
@@ -169,14 +192,14 @@ Run only the faster classical ML models:
 python main.py --skip-deep-learning
 ```
 
-## Main Outputs
+## Main Visual Outputs
 
 ```text
-results/model_comparison.csv
-results/forecast_next_24_hours.csv
-results/forecast_next_7_days.csv
-results/figures/
-models/
+reports/figures/model_comparison.png
+reports/figures/random_forest_actual_vs_predicted.png
+reports/figures/xgboost_actual_vs_predicted.png
+reports/figures/next_24_hours_forecast.png
+reports/figures/next_7_days_forecast.png
 ```
 
 ## Example Interview Explanation

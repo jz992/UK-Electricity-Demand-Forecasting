@@ -8,7 +8,6 @@ Expected files include:
 model_comparison.csv
 forecast_next_24_hours.csv
 forecast_next_7_days.csv
-figures/
 ```
 
-These generated CSV and PNG files are ignored by Git so the repository stays lightweight.
+These generated CSV files are ignored by Git. GitHub-visible plots are saved in `reports/figures/`.
