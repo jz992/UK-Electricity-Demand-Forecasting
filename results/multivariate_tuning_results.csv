@@ -1,0 +1,13 @@
+Model,MAE,RMSE,R2,mode,sequence_length,epochs,batch_size
+LSTM engineered_seq96,394.0714,508.152,0.9937,engineered,96,20,64
+LSTM calendar_seq48,449.5884,576.029,0.9919,calendar,48,20,64
+LSTM calendar_seq96,459.3492,593.5168,0.9914,calendar,96,20,64
+CNN-LSTM calendar_seq48,519.4003,663.4012,0.9892,calendar,48,20,64
+CNN calendar_seq48,577.8409,734.372,0.9868,calendar,48,20,64
+CNN calendar_seq96,574.0026,746.6093,0.9863,calendar,96,20,64
+LSTM engineered_seq48,721.9609,843.1722,0.9825,engineered,48,20,64
+CNN engineered_seq48,698.8986,888.3504,0.9806,engineered,48,20,64
+CNN engineered_seq96,730.3017,952.7828,0.9777,engineered,96,20,64
+CNN-LSTM calendar_seq96,1114.0867,1289.2138,0.9593,calendar,96,20,64
+CNN-LSTM engineered_seq96,1160.6172,1361.9745,0.9544,engineered,96,20,64
+CNN-LSTM engineered_seq48,1357.0494,1540.4153,0.9417,engineered,48,20,64

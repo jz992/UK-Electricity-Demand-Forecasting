@@ -32,7 +32,13 @@ from src.models import (
     build_random_forest_model,
     build_xgboost_model,
 )
-from src.plotting import plot_actual_vs_predicted, plot_future_forecast, plot_model_comparison
+from src.plotting import (
+    plot_actual_vs_predicted,
+    plot_future_forecast,
+    plot_input_target_example,
+    plot_model_comparison,
+    plot_raw_demand_sample,
+)
 
 
 def prepare_output_directories() -> None:
@@ -109,6 +115,7 @@ def train_deep_learning_models(
     y_test_actual = scaler.inverse_transform(y_test)
 
     for model_name, model_builder in model_builders.items():
+        print(f"\nTraining {model_name}...")
         model = model_builder(sequence_length)
         model.fit(
             X_train,
@@ -116,7 +123,7 @@ def train_deep_learning_models(
             epochs=epochs,
             batch_size=batch_size,
             validation_split=0.1,
-            verbose=1,
+            verbose=0,
         )
 
         predictions_scaled = model.predict(X_test, verbose=0)
@@ -218,6 +225,9 @@ def run_pipeline(args: argparse.Namespace) -> None:
             "At least 8 days of half-hourly observations are required for weekly lag features."
         )
 
+    plot_raw_demand_sample(df, days=args.raw_plot_days)
+    plot_input_target_example(df, sequence_length=args.sequence_length)
+
     print("\nTraining classical machine learning models...")
     ml_results, trained_ml_models = train_ml_models(df)
 
@@ -282,6 +292,12 @@ def parse_args() -> argparse.Namespace:
         type=int,
         default=HALF_HOURS_PER_DAY,
         help="Number of half-hourly observations used by sequence models.",
+    )
+    parser.add_argument(
+        "--raw-plot-days",
+        type=int,
+        default=7,
+        help="Number of recent days to show in the raw demand plot.",
     )
 
     return parser.parse_args()

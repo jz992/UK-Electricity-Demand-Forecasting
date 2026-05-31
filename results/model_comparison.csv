@@ -1,0 +1,7 @@
+Model,MAE,RMSE,R2,Input Type
+Random Forest,283.5274,378.2441,0.9965,Engineered tabular features
+XGBoost,290.6853,388.3314,0.9963,Engineered tabular features
+LSTM,394.0714,508.152,0.9937,Multivariate engineered sequence
+CNN-LSTM,519.4003,663.4012,0.9892,Multivariate calendar sequence
+CNN,577.8409,734.372,0.9868,Multivariate calendar sequence
+Persistence Baseline,769.8912,1005.4692,0.9752,Previous half-hour demand

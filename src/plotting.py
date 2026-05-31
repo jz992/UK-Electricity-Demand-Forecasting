@@ -7,7 +7,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import pandas as pd
 
-from src.config import FIGURES_DIR
+from src.config import FIGURES_DIR, HALF_HOURS_PER_DAY, TARGET_COLUMN
 
 
 def _safe_filename(name: str) -> str:
@@ -26,6 +26,66 @@ def plot_actual_vs_predicted(y_true, y_pred, model_name: str) -> None:
     plt.legend()
     plt.tight_layout()
     plt.savefig(FIGURES_DIR / f"{_safe_filename(model_name)}_actual_vs_predicted.png", dpi=300)
+    plt.close()
+
+
+def plot_raw_demand_sample(
+    historical_data: pd.DataFrame,
+    days: int = 7,
+    output_name: str = "raw_demand_sample",
+) -> None:
+    """Plot raw demand before modelling so the original signal is visible."""
+    FIGURES_DIR.mkdir(parents=True, exist_ok=True)
+
+    sample = historical_data.tail(days * HALF_HOURS_PER_DAY)
+
+    plt.figure(figsize=(13, 5))
+    plt.plot(sample.index, sample[TARGET_COLUMN], linewidth=2)
+    plt.xlabel("Datetime")
+    plt.ylabel("Electricity Demand (MW)")
+    plt.title(f"Raw NESO Demand Data - Last {days} Days in Dataset")
+    plt.tight_layout()
+    plt.savefig(FIGURES_DIR / f"{output_name}.png", dpi=300)
+    plt.close()
+
+
+def plot_input_target_example(
+    historical_data: pd.DataFrame,
+    sequence_length: int = HALF_HOURS_PER_DAY,
+    output_name: str = "input_target_example",
+) -> None:
+    """Show the supervised forecasting setup: X window -> y target."""
+    FIGURES_DIR.mkdir(parents=True, exist_ok=True)
+
+    if len(historical_data) <= sequence_length:
+        raise ValueError("Not enough rows to plot an input-target forecasting example.")
+
+    example = historical_data.tail(sequence_length + 1)
+    x_window = example.iloc[:-1]
+    y_target = example.iloc[-1:]
+
+    plt.figure(figsize=(13, 5))
+    plt.plot(
+        x_window.index,
+        x_window[TARGET_COLUMN],
+        label="X input: previous 24 hours",
+        linewidth=2,
+    )
+    plt.scatter(
+        y_target.index,
+        y_target[TARGET_COLUMN],
+        label="y target: next half-hour demand",
+        color="tab:red",
+        s=80,
+        zorder=3,
+    )
+    plt.axvline(y_target.index[0], color="tab:red", linestyle="--", linewidth=1)
+    plt.xlabel("Datetime")
+    plt.ylabel("Electricity Demand (MW)")
+    plt.title("Forecasting Input and Target: X -> y")
+    plt.legend()
+    plt.tight_layout()
+    plt.savefig(FIGURES_DIR / f"{output_name}.png", dpi=300)
     plt.close()
 
 

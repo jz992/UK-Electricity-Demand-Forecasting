@@ -1,0 +1,32 @@
+{
+  "LSTM": {
+    "Model": "LSTM engineered_seq96",
+    "MAE": 394.0714,
+    "RMSE": 508.152,
+    "R2": 0.9937,
+    "mode": "engineered",
+    "sequence_length": 96,
+    "epochs": 20,
+    "batch_size": 64
+  },
+  "CNN": {
+    "Model": "CNN calendar_seq48",
+    "MAE": 577.8409,
+    "RMSE": 734.372,
+    "R2": 0.9868,
+    "mode": "calendar",
+    "sequence_length": 48,
+    "epochs": 20,
+    "batch_size": 64
+  },
+  "CNN-LSTM": {
+    "Model": "CNN-LSTM calendar_seq48",
+    "MAE": 519.4003,
+    "RMSE": 663.4012,
+    "R2": 0.9892,
+    "mode": "calendar",
+    "sequence_length": 48,
+    "epochs": 20,
+    "batch_size": 64
+  }
+}

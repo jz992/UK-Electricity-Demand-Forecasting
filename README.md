@@ -1,6 +1,6 @@
 # UK Electricity Demand Forecasting using Machine Learning and Deep Learning
 
-This project forecasts UK electricity demand using historic grid demand data from the National Energy System Operator (NESO). It compares classical machine learning and deep learning models, then produces genuine unseen future forecasts for the next 24 hours and next 7 days.
+This project forecasts UK electricity demand using historic grid demand data from the National Energy System Operator (NESO). It compares classical machine learning models with multivariate fine-tuned deep learning models, then produces genuine unseen future forecasts for the next 24 hours and next 7 days.
 
 ## Why This Project Matters
 
@@ -39,17 +39,52 @@ Second, it creates actual future forecasts beyond the final timestamp in the dat
 
 ## Visual Results
 
-The repository is designed to show results as plots, not just CSV files. The figures below were generated from the NESO Historic Demand Data 2023 CSV using the fast classical ML run. After rerunning the pipeline with another NESO file, updated figures are saved in `reports/figures/` and can be committed to refresh this section.
+The repository is designed to show results as plots, not just CSV files. The figures below were generated from the NESO Historic Demand Data 2023 CSV. After rerunning the pipeline with another NESO file, updated figures are saved in `reports/figures/` and can be committed to refresh this section.
+
+### Raw Demand Signal
+
+This plot shows the raw National Demand data before modelling. It highlights the daily and weekly electricity demand patterns the models are trying to learn.
+
+![Raw NESO electricity demand sample](reports/figures/raw_demand_sample.png)
+
+### Model Inputs and Prediction Target
+
+This summary shows what was used as input `X` and what each model predicts as target `y`.
+
+![Model input and output summary](reports/figures/model_input_output_summary.png)
+
+For the sequence models, `X` is a multivariate time window and `y` is the next half-hour National Demand value.
+
+![Forecasting input X and target y](reports/figures/input_target_example.png)
 
 ### Model Comparison
 
 ![Model comparison by RMSE](reports/figures/model_comparison.png)
 
+Final published comparison:
+
+| Model | Input Type | RMSE (MW) | R2 |
+|---|---|---:|---:|
+| Random Forest | Engineered tabular features | 378.24 | 0.9965 |
+| XGBoost | Engineered tabular features | 388.33 | 0.9963 |
+| LSTM | Multivariate engineered sequence | 508.15 | 0.9937 |
+| CNN-LSTM | Multivariate calendar sequence | 663.40 | 0.9892 |
+| CNN | Multivariate calendar sequence | 734.37 | 0.9868 |
+| Persistence Baseline | Previous half-hour demand | 1005.47 | 0.9752 |
+
 ### Actual vs Predicted Demand
+
+![Persistence baseline actual vs predicted demand](reports/figures/persistence_baseline_actual_vs_predicted.png)
 
 ![Random Forest actual vs predicted demand](reports/figures/random_forest_actual_vs_predicted.png)
 
 ![XGBoost actual vs predicted demand](reports/figures/xgboost_actual_vs_predicted.png)
+
+![LSTM actual vs predicted demand](reports/figures/lstm_actual_vs_predicted.png)
+
+![CNN actual vs predicted demand](reports/figures/cnn_actual_vs_predicted.png)
+
+![CNN-LSTM actual vs predicted demand](reports/figures/cnn_lstm_actual_vs_predicted.png)
 
 ### Future Demand Forecasts
 
@@ -77,6 +112,9 @@ UK-Electricity-Demand-Forecasting/
 |-- tests/
 |   |-- test_feature_engineering.py
 |   |-- test_forecasting.py
+|-- experiments/
+|   |-- multivariate_tuning.py
+|   |-- architecture_tuning.py
 |-- reports/
 |   |-- figures/
 |-- models/
@@ -109,13 +147,20 @@ Classical machine learning models use:
 
 Rolling features are shifted by one step so the model only uses information that would have been available at prediction time.
 
-### 3. Deep Learning Sequences
+### 3. Multivariate Deep Learning Sequences
 
-LSTM, CNN and CNN-LSTM models use the previous 48 half-hourly observations to predict the next half-hour demand:
+The final published deep-learning results use multivariate sequence inputs:
 
 ```text
-Previous 24 hours of demand -> Next half-hour demand
+X = previous demand window + time/calendar/engineered features
+y = next half-hour National Demand
 ```
+
+Best multivariate deep-learning configurations:
+
+- LSTM: previous 48 hours with demand, calendar, lag and rolling features
+- CNN: previous 24 hours with demand and calendar features
+- CNN-LSTM: previous 24 hours with demand and calendar features
 
 ### 4. Evaluation
 
@@ -135,6 +180,9 @@ Supporting CSV outputs are saved to:
 
 ```text
 results/model_comparison.csv
+results/multivariate_tuning_results.csv
+results/best_multivariate_dl_results.csv
+results/best_multivariate_dl_config.json
 results/forecast_next_24_hours.csv
 results/forecast_next_7_days.csv
 ```
@@ -192,21 +240,42 @@ Run only the faster classical ML models:
 python main.py --skip-deep-learning
 ```
 
+Run the multivariate fine-tuning experiment:
+
+```bash
+python experiments/multivariate_tuning.py
+```
+
+Run the architectural tuning experiment:
+
+```bash
+python experiments/architecture_tuning.py
+```
+
 ## Main Visual Outputs
 
 ```text
 reports/figures/model_comparison.png
+reports/figures/raw_demand_sample.png
+reports/figures/model_input_output_summary.png
+reports/figures/input_target_example.png
+reports/figures/persistence_baseline_actual_vs_predicted.png
 reports/figures/random_forest_actual_vs_predicted.png
 reports/figures/xgboost_actual_vs_predicted.png
+reports/figures/lstm_actual_vs_predicted.png
+reports/figures/cnn_actual_vs_predicted.png
+reports/figures/cnn_lstm_actual_vs_predicted.png
 reports/figures/next_24_hours_forecast.png
 reports/figures/next_7_days_forecast.png
 ```
 
 ## Example Interview Explanation
 
-This project uses supervised time-series forecasting. For Random Forest and XGBoost, demand is predicted using calendar features, lagged demand values and rolling statistics. For LSTM, CNN and CNN-LSTM, the models learn from sequential windows of the previous 24 hours of demand.
+This project uses supervised time-series forecasting. For Random Forest and XGBoost, demand is predicted using engineered calendar, lag and rolling features. For the deep-learning models, I tested multivariate sequence forecasting so each input window contains demand plus time/calendar or engineered sequence features.
 
-The future forecasting stage is recursive. After the model predicts the next half-hour, that predicted value is appended to the history and used to build features for the following half-hour. This makes it possible to forecast beyond the available dataset for the next 24 hours and next 7 days.
+The evaluation plots are open-loop one-step-ahead forecasts on a chronological test period. The future forecasting stage is recursive for the best classical ML model: after the model predicts the next half-hour, that predicted value is appended to the history and used to build features for the following half-hour. This makes it possible to forecast beyond the available dataset for the next 24 hours and next 7 days.
+
+The final result shows that Random Forest and XGBoost performed best on this dataset, while the multivariate LSTM was the strongest deep-learning model.
 
 ## Skills Demonstrated
 
