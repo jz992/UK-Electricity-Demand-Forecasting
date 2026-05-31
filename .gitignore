@@ -7,7 +7,6 @@ venv/
 .DS_Store
 
 data/*.csv
-!data/sample_uk_demand.csv
 
 results/*.csv
 !results/model_comparison.csv

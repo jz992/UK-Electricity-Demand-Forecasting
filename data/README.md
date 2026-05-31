@@ -20,4 +20,4 @@ data/uk_demand.csv
 
 The target column used in this project is `ND`, which represents National Demand.
 
-The repository also includes `sample_uk_demand.csv`, a small synthetic sample used only to verify that the code runs end to end. Replace it with real NESO data for interview results.
+Raw NESO CSV files are not committed to this repository because they can be large and are better downloaded directly from the official data source.
